@@ -1,0 +1,2 @@
+# Pod IP range, allowed to reach the kubelet (10250)
+pod_network_cidr: "10.244.0.0/16"

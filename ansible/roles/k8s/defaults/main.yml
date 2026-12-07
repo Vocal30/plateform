@@ -1,0 +1,2 @@
+# pkgs.k8s.io APT branch: kubeadm, kubelet and kubectl follow its patches
+k8s_version: "v1.35"

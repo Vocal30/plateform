@@ -1,0 +1,24 @@
+# Joins the node to the cluster, as control plane or worker
+- name: Already in the cluster?
+  stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubelet_conf
+
+- name: Join command (generated on the first control plane)
+  command: kubeadm token create --print-join-command
+  register: join_command
+  delegate_to: "{{ groups['control_plane'][0] }}"
+  when: not kubelet_conf.stat.exists
+
+# Control plane: also needs the shared certificates key
+- name: Certificate key (control plane)
+  shell: kubeadm init phase upload-certs --upload-certs | tail -1
+  register: certificate_key
+  delegate_to: "{{ groups['control_plane'][0] }}"
+  when: not kubelet_conf.stat.exists and 'control_plane' in group_names
+
+- name: kubeadm join
+  command: >
+    {{ join_command.stdout }}
+    {% if 'control_plane' in group_names %}--control-plane --certificate-key {{ certificate_key.stdout }}{% endif %}
+  when: not kubelet_conf.stat.exists

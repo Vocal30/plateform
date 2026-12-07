@@ -1,0 +1,1 @@
+output "host" { value = ovh_vps.this.service_name }

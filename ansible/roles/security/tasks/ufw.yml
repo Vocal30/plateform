@@ -1,0 +1,38 @@
+- name: Install UFW
+  apt:
+    name: ufw
+    state: present
+    update_cache: true
+
+- name: Allow SSH, HTTP, HTTPS and the Kubernetes API from anywhere
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: ['22', '80', '443', '6443']
+
+# etcd, kubelet, Cilium (VXLAN, WireGuard, health): everything between cluster nodes
+- name: Allow all traffic between nodes
+  community.general.ufw:
+    rule: allow
+    from_ip: "{{ hostvars[item].ansible_facts.default_ipv4.address }}"
+  loop: "{{ groups['all'] }}"
+
+- name: Allow pods to reach the kubelet (metrics-server)
+  community.general.ufw:
+    rule: allow
+    from_ip: "{{ pod_network_cidr }}"
+    port: '10250'
+    proto: tcp
+
+- name: Default policy
+  community.general.ufw:
+    direction: "{{ item.direction }}"
+    default: "{{ item.policy }}"
+  loop:
+    - { direction: incoming, policy: deny }
+    - { direction: outgoing, policy: allow }
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled

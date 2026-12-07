@@ -1,0 +1,5 @@
+# ansible-galaxy collection install -r requirements.yml
+collections:
+  - name: community.general # ufw, modprobe
+  - name: ansible.posix     # sysctl
+  - name: kubernetes.core   # helm, k8s_taint

@@ -1,0 +1,2 @@
+# Pinned version: change it here to upgrade (rerun the playbook)
+cilium_version: "1.19.10"

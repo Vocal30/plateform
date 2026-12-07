@@ -1,0 +1,5 @@
+# OpenTofu: state (IPs, ids, sometimes secrets) and provider cache
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars

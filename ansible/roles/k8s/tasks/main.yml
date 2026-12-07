@@ -1,0 +1,3 @@
+# Container runtime + Kubernetes tools, on every node
+- import_tasks: containerd.yml
+- import_tasks: install.yml

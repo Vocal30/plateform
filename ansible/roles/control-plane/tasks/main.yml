@@ -1,0 +1,51 @@
+# Creates the cluster on the first control plane (once)
+- name: API address
+  set_fact:
+    api_endpoint: "{{ control_plane_endpoint or ansible_facts.default_ipv4.address }}"
+
+- name: Cluster already created?
+  stat:
+    path: /etc/kubernetes/admin.conf
+  register: admin_conf_file
+
+# --upload-certs: shared certificates are stored in the cluster,
+# other control planes fetch them when joining
+- name: kubeadm init
+  command: >
+    kubeadm init
+    --control-plane-endpoint {{ api_endpoint }}:6443
+    --pod-network-cidr {{ pod_network_cidr }}
+    --upload-certs
+  when: not admin_conf_file.stat.exists
+
+- name: Read admin.conf
+  slurp:
+    src: /etc/kubernetes/admin.conf
+  register: admin_conf
+
+# kubeadm names everything "kubernetes": rename after the cluster,
+# so several clusters merge into ~/.kube/config without overwriting
+- name: output/ folder (on the Mac)
+  file:
+    path: "{{ playbook_dir }}/output"
+    state: directory
+  delegate_to: localhost
+  become: false
+
+- name: Write output/kubeconfig (on the Mac)
+  vars:
+    kc: "{{ admin_conf.content | b64decode | from_yaml }}"
+  copy:
+    dest: "{{ playbook_dir }}/output/{{ cluster_name }}.kubeconfig"
+    mode: '0600'
+    content: |
+      {{ {
+        'apiVersion': 'v1',
+        'kind': 'Config',
+        'clusters': [{'name': cluster_name, 'cluster': kc.clusters[0].cluster}],
+        'users': [{'name': cluster_name ~ '-admin', 'user': kc.users[0].user}],
+        'contexts': [{'name': cluster_name, 'context': {'cluster': cluster_name, 'user': cluster_name ~ '-admin'}}],
+        'current-context': cluster_name
+      } | to_nice_yaml }}
+  delegate_to: localhost
+  become: false

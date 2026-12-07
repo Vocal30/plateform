@@ -1,0 +1,27 @@
+# Installs Flux once per cluster, from the Mac. Needs GITHUB_TOKEN on that first install only.
+- name: Flux already installed?
+  kubernetes.core.k8s_info:
+    kind: Namespace
+    name: flux-system
+    kubeconfig: "{{ playbook_dir }}/output/{{ cluster_name }}.kubeconfig"
+  register: flux_namespace
+  delegate_to: localhost
+  become: false
+
+- name: Bootstrap Flux (from the Mac)
+  command: >
+    flux bootstrap github
+    --owner={{ flux_owner }}
+    --repository={{ flux_repository }}
+    --branch={{ flux_branch }}
+    --path=clusters/{{ cluster_name }}
+    --personal=false
+  environment:
+    # which cluster to install Flux into
+    KUBECONFIG: "{{ playbook_dir }}/output/{{ cluster_name }}.kubeconfig"
+    # access to GitHub
+    GITHUB_TOKEN: "{{ lookup('env', 'GITHUB_TOKEN') }}"
+  when: flux_namespace.resources | length == 0
+  delegate_to: localhost
+  become: false
+  changed_when: false

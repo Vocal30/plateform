@@ -1,0 +1,45 @@
+- name: Install containerd
+  apt:
+    name: containerd
+    state: present
+
+# Debian ships a minimal config.toml without SystemdCgroup:
+# regenerate the full default config until the key is there
+- name: Check containerd config has SystemdCgroup
+  command: grep -q SystemdCgroup /etc/containerd/config.toml
+  register: containerd_cgroup_key
+  failed_when: false
+  changed_when: false
+
+- name: Generate default containerd config
+  shell: |
+    mkdir -p /etc/containerd
+    containerd config default > /etc/containerd/config.toml
+  when: containerd_cgroup_key.rc != 0
+  notify: Restart containerd
+
+- name: Set SystemdCgroup = true
+  replace:
+    path: /etc/containerd/config.toml
+    regexp: 'SystemdCgroup = false'
+    replace: 'SystemdCgroup = true'
+  notify: Restart containerd
+
+- name: Enable containerd
+  systemd:
+    name: containerd
+    state: started
+    enabled: yes
+
+# kubeadm init runs later in the same play: apply the new config before it
+- name: Apply containerd config now
+  meta: flush_handlers
+
+- name: containerd status
+  command: systemctl is-active containerd
+  register: containerd_status
+  changed_when: false
+
+- name: Afficher status containerd
+  debug:
+    msg: "{{ containerd_status.stdout }}"

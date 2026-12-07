@@ -1,0 +1,25 @@
+
+# Installation
+- name: Install Fail2Ban
+  apt:
+    name:
+      - fail2ban
+    state: present
+    update_cache: true
+
+# Configuration
+- name: Enable Fail2Ban
+  systemd:
+    name: fail2ban
+    enabled: true
+    state: started
+
+# Status check
+- name: Status Fail2Ban
+  command: systemctl status fail2ban
+  register: fail2ban_status
+  changed_when: false
+
+- name: Show Fail2Ban status
+  debug:
+    msg: "{{ fail2ban_status.stdout }}"

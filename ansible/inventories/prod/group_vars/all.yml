@@ -1,0 +1,11 @@
+# prod cluster variables. They override roles/*/defaults/main.yml.
+cluster_name: prod
+
+# API address, fixed at kubeadm init: set a DNS name (api.mydomain)
+# before adding more control planes. Empty = IP of the first control plane.
+control_plane_endpoint: ""
+
+# Flux: GitHub repository the cluster syncs from (path = clusters/<cluster_name>)
+flux_owner: vocal30
+flux_repository: plateform
+flux_branch: main

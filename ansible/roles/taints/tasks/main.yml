@@ -1,0 +1,13 @@
+# Schedulable control plane: taint removed, it runs pods.
+# Otherwise taint set: control plane only. Rerun to switch.
+- name: Control plane taint (from the Mac)
+  kubernetes.core.k8s_taint:
+    name: "{{ hostvars[item].ansible_facts.nodename }}"
+    state: "{{ 'absent' if hostvars[item].schedulable | default(false) else 'present' }}"
+    taints:
+      - key: node-role.kubernetes.io/control-plane
+        effect: NoSchedule
+    kubeconfig: "{{ playbook_dir }}/output/{{ cluster_name }}.kubeconfig"
+  loop: "{{ groups['control_plane'] }}"
+  delegate_to: localhost
+  become: false

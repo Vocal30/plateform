@@ -1,0 +1,5 @@
+# Runs only when the containerd config actually changed
+- name: Restart containerd
+  systemd:
+    name: containerd
+    state: restarted
