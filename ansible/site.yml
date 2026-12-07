@@ -5,27 +5,27 @@
   hosts: all
   become: true
   roles:
-    - common   # swap, kernel modules, sysctl
-    - security # ufw, fail2ban
-    - k8s      # containerd, kubeadm, kubelet, kubectl
+    - { role: common, tags: common } # swap, kernel modules, sysctl
+    - { role: security, tags: security } # ufw, fail2ban
+    - { role: k8s, tags: k8s } # containerd, kubeadm, kubelet, kubectl
 
 - name: Create the cluster
   hosts: control_plane[0]
   become: true
   roles:
-    - control-plane # kubeadm init, kubeconfig in output/
-    - cilium        # pod network
-    - flux          # Flux, plugged to clusters/<cluster_name>
+    - { role: control-plane, tags: control-plane } # kubeadm init, kubeconfig in output/
+    - { role: cilium, tags: cilium } # pod network
+    - { role: flux, tags: flux } # Flux, plugged to clusters/<cluster_name>
 
 - name: Join the other control planes, then the workers
   hosts: control_plane[1:]:workers
   become: true
   serial: 1 # one at a time: etcd dislikes two members joining together
   roles:
-    - join
+    - { role: join, tags: join }
 
 - name: Apply taints (schedulable or not)
   hosts: control_plane[0]
   become: true
   roles:
-    - taints
+    - { role: taints, tags: taints }

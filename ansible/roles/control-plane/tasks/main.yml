@@ -3,7 +3,7 @@
   set_fact:
     api_endpoint: "{{ control_plane_endpoint or ansible_facts.default_ipv4.address }}"
 
-- name: Cluster already created?
+- name: Check cluster
   stat:
     path: /etc/kubernetes/admin.conf
   register: admin_conf_file

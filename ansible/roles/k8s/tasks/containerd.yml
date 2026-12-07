@@ -25,6 +25,14 @@
     replace: 'SystemdCgroup = true'
   notify: Restart containerd
 
+# Debian's containerd looks in /usr/lib/cni; Cilium installs in /opt/cni/bin
+- name: Set CNI plugins directory
+  replace:
+    path: /etc/containerd/config.toml
+    regexp: 'bin_dir = "/usr/lib/cni"'
+    replace: 'bin_dir = "/opt/cni/bin"'
+  notify: Restart containerd
+
 - name: Enable containerd
   systemd:
     name: containerd
@@ -40,6 +48,6 @@
   register: containerd_status
   changed_when: false
 
-- name: Afficher status containerd
+- name: Show containerd status
   debug:
     msg: "{{ containerd_status.stdout }}"

@@ -1,5 +1,5 @@
 # Installs Flux once per cluster, from the Mac. Needs GITHUB_TOKEN on that first install only.
-- name: Flux already installed?
+- name: Check Flux
   kubernetes.core.k8s_info:
     kind: Namespace
     name: flux-system
@@ -8,7 +8,7 @@
   delegate_to: localhost
   become: false
 
-- name: Bootstrap Flux (from the Mac)
+- name: Install Flux
   command: >
     flux bootstrap github
     --owner={{ flux_owner }}

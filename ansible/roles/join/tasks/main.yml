@@ -1,5 +1,5 @@
 # Joins the node to the cluster, as control plane or worker
-- name: Already in the cluster?
+- name: Check node joined
   stat:
     path: /etc/kubernetes/kubelet.conf
   register: kubelet_conf
