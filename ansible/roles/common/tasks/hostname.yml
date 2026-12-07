@@ -1,0 +1,20 @@
+# Machine named after the inventory (node-1, node-2...), whatever the provider.
+# Kubernetes uses it as the node name: set before kubeadm.
+- name: Hostname from the inventory
+  hostname:
+    name: "{{ inventory_hostname }}"
+
+# the machine resolves its own name (sudo, kubeadm)
+- name: Hostname in /etc/hosts
+  lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1'
+    line: "127.0.1.1 {{ inventory_hostname }}"
+
+# cloud-init would set the provider's name back at reboot
+- name: Keep the hostname at reboot
+  copy:
+    dest: /etc/cloud/cloud.cfg.d/99-keep-hostname.cfg
+    content: |
+      preserve_hostname: true
+      manage_etc_hosts: false

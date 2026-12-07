@@ -8,13 +8,18 @@
     path: /etc/kubernetes/admin.conf
   register: admin_conf_file
 
+- name: kubeadm config
+  template:
+    src: kubeadm-config.yaml.j2
+    dest: /etc/kubernetes/kubeadm-config.yaml
+    mode: '0600'
+
 # --upload-certs: shared certificates are stored in the cluster,
 # other control planes fetch them when joining
 - name: kubeadm init
   command: >
     kubeadm init
-    --control-plane-endpoint {{ api_endpoint }}:6443
-    --pod-network-cidr {{ pod_network_cidr }}
+    --config /etc/kubernetes/kubeadm-config.yaml
     --upload-certs
   when: not admin_conf_file.stat.exists
 

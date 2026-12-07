@@ -44,6 +44,8 @@ Three control planes, not two: etcd needs a majority (2 out of 3) to work.
 ansible all -m ping
 # the whole cluster; rerunnable, skips what is already done (Flux install, once per cluster, needs GITHUB_TOKEN: source ../.envrc or infisical.md)
 ansible-playbook site.yml
+# only some roles (tags = role names: common, security, k8s, control-plane, cilium, flux, join, taints)
+ansible-playbook site.yml --tags flux
 ```
 
 - `-m ping`: test module, connects and checks Python.

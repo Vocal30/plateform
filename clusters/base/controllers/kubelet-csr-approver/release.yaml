@@ -1,0 +1,27 @@
+# Approves kubelet serving certificates (serverTLSBootstrap), for real nodes only
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: kubelet-csr-approver
+  namespace: kube-system
+spec:
+  interval: 24h
+  url: https://postfinance.github.io/kubelet-csr-approver
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kubelet-csr-approver
+  namespace: kube-system
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: kubelet-csr-approver
+      version: "1.x"
+      sourceRef:
+        kind: HelmRepository
+        name: kubelet-csr-approver
+  values:
+    providerRegex: ^node-[0-9]+$ # node names, set by Ansible from the inventory
+    bypassDnsResolution: true # node names are not in DNS

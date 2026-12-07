@@ -1,3 +1,4 @@
-# swap, kernel modules, sysctl
+# hostname, swap, kernel modules, sysctl
+- import_tasks: hostname.yml
 - import_tasks: disable_swap.yml
 - import_tasks: kernel_module.yml
