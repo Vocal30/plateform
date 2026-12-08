@@ -18,14 +18,15 @@
     from_ip: "{{ hostvars[item].ansible_facts.default_ipv4.address }}"
   loop: "{{ groups['all'] }}"
 
-# kubelet (metrics-server), kube-proxy, etcd, controller-manager, scheduler metrics (Prometheus)
+# kubelet (metrics-server), kube-proxy, etcd, controller-manager, scheduler,
+# node-exporter, Traefik metrics (OpenTelemetry collectors)
 - name: Allow pods to reach the node metrics
   community.general.ufw:
     rule: allow
     from_ip: "{{ pod_network_cidr }}"
     port: "{{ item }}"
     proto: tcp
-  loop: ['10250', '10249', '2381', '10257', '10259']
+  loop: ['10250', '10249', '2381', '10257', '10259', '9100', '9101']
 
 - name: Default policy
   community.general.ufw:

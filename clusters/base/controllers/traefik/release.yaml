@@ -40,6 +40,8 @@ spec:
         port: 80
       websecure:
         port: 443
+      metrics:
+        port: 9101 # 9100 is node-exporter's (both on the node's network)
     podSecurityContext:
       runAsUser: 0                       # ports < 1024
       runAsGroup: 0
