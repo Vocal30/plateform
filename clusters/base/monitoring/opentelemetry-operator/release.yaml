@@ -27,3 +27,9 @@ spec:
   upgrade:
     crds: CreateReplace
   # webhook certificate: cert-manager (default)
+  values:
+    manager:
+      featureGatesMap:
+        # collector <-> Target Allocator over mTLS (cert-manager): without it the
+        # scrape secrets (kubelet token...) are sent as "<secret>" -> 401
+        operator.targetallocator.mtls: true
