@@ -1,0 +1,67 @@
+# Collector: reads the kubelet and the /metrics endpoints of its node
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: node-collector
+  namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: node-collector
+rules:
+  - apiGroups: [""]
+    resources: [nodes, nodes/metrics, nodes/proxy]
+    verbs: [get, list, watch]
+  - nonResourceURLs: [/metrics, /metrics/cadvisor]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: node-collector
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: node-collector
+subjects:
+  - kind: ServiceAccount
+    name: node-collector
+    namespace: monitoring
+---
+# Target Allocator: reads the ServiceMonitors / PodMonitors and the targets they point to
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: node-collector-targetallocator
+  namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: node-collector-targetallocator
+rules:
+  - apiGroups: [""]
+    resources: [pods, nodes, services, endpoints, namespaces, configmaps, secrets]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+  - apiGroups: [monitoring.coreos.com]
+    resources: [servicemonitors, podmonitors, scrapeconfigs, probes]
+    verbs: [get, list, watch]
+  - nonResourceURLs: [/metrics]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: node-collector-targetallocator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: node-collector-targetallocator
+subjects:
+  - kind: ServiceAccount
+    name: node-collector-targetallocator
+    namespace: monitoring

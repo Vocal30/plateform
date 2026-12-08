@@ -6,3 +6,4 @@ resources:
   - traefik
   - metrics-server
   - kubelet-csr-approver
+  - local-path-provisioner

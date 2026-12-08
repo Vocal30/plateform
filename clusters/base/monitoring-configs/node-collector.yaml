@@ -1,0 +1,74 @@
+# One collector per node (DaemonSet). Each reads only its own node, then pushes:
+# metrics -> Prometheus, logs -> Loki, traces -> Tempo (pod to pod, encrypted by Cilium)
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: node
+  namespace: monitoring
+spec:
+  mode: daemonset
+  serviceAccount: node-collector
+  # metrics: targets from the ServiceMonitors / PodMonitors, each given to the collector of its node
+  targetAllocator:
+    enabled: true
+    serviceAccount: node-collector-targetallocator
+    allocationStrategy: per-node
+    prometheusCR:
+      enabled: true
+      scrapeInterval: 30s
+      serviceMonitorSelector: {}
+      podMonitorSelector: {}
+  # logs: the pods' log files on this node
+  volumes:
+    - name: varlogpods
+      hostPath:
+        path: /var/log/pods
+  volumeMounts:
+    - name: varlogpods
+      mountPath: /var/log/pods
+      readOnly: true
+  config:
+    receivers:
+      prometheus:
+        config:
+          scrape_configs: [] # filled by the Target Allocator
+      filelog:
+        include: [/var/log/pods/*/*/*.log]
+        include_file_path: true
+        operators:
+          - type: container # parses the log line, adds namespace / pod / container
+      otlp: # traces and metrics sent by the apps
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+    processors:
+      memory_limiter:
+        check_interval: 1s
+        limit_percentage: 75
+        spike_limit_percentage: 15
+      batch: {}
+    exporters:
+      prometheusremotewrite:
+        endpoint: http://kube-prometheus-stack-prometheus.monitoring:9090/api/v1/write
+      otlphttp/loki:
+        endpoint: http://loki.monitoring:3100/otlp
+      otlp/tempo:
+        endpoint: tempo.monitoring:4317
+        tls:
+          insecure: true # pod to pod, already encrypted by Cilium between nodes
+    service:
+      pipelines:
+        metrics:
+          receivers: [prometheus, otlp]
+          processors: [memory_limiter, batch]
+          exporters: [prometheusremotewrite]
+        logs:
+          receivers: [filelog, otlp]
+          processors: [memory_limiter, batch]
+          exporters: [otlphttp/loki]
+        traces:
+          receivers: [otlp]
+          processors: [memory_limiter, batch]
+          exporters: [otlp/tempo]

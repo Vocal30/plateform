@@ -1,0 +1,9 @@
+# One folder per chart. Add a chart = a folder + a line here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - kube-prometheus-stack
+  - loki
+  - tempo
+  - opentelemetry-operator

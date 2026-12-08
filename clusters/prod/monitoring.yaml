@@ -1,0 +1,33 @@
+# Read by Flux (bootstrap folder). Two steps, in order:
+# 1. monitoring: the Helm charts (Prometheus + Grafana, Loki, Tempo, OpenTelemetry operator)
+# 2. monitoring-configs: what needs their CRDs (the node collectors)
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: monitoring
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-controllers # StorageClass, cert-manager
+  interval: 1h
+  path: ./clusters/base/monitoring
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: monitoring-configs
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: monitoring
+  interval: 1h
+  path: ./clusters/base/monitoring-configs
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

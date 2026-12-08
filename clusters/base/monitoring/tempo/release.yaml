@@ -1,0 +1,23 @@
+# Traces: one Tempo, files on the node's disk, 7 days. Receives traces from the collectors (OTLP).
+# HelmRepository "grafana": see loki/release.yaml
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tempo
+  namespace: monitoring
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: tempo
+      version: "1.x"
+      sourceRef:
+        kind: HelmRepository
+        name: grafana
+  values:
+    tempo:
+      retention: 168h # 7 days
+      reportingEnabled: false # no usage data sent to Grafana Labs
+    persistence:
+      enabled: true
+      size: 10Gi

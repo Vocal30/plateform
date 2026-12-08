@@ -1,0 +1,78 @@
+# Prometheus (stores metrics, alert rules), Alertmanager (sends alerts), Grafana (dashboards).
+# Prometheus scrapes nothing: the OpenTelemetry collector on each node reads it and pushes here.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: prometheus-community
+  namespace: monitoring
+spec:
+  interval: 24h
+  url: https://prometheus-community.github.io/helm-charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kube-prometheus-stack
+  namespace: monitoring
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: kube-prometheus-stack
+      version: "94.x"
+      sourceRef:
+        kind: HelmRepository
+        name: prometheus-community
+  install:
+    crds: CreateReplace # ServiceMonitor, PrometheusRule...
+  upgrade:
+    crds: CreateReplace
+  values:
+    prometheus:
+      prometheusSpec:
+        retention: 7d
+        enableRemoteWriteReceiver: true # the collectors push metrics here
+        # select no ServiceMonitor / PodMonitor: they are read by the collectors (Target Allocator)
+        serviceMonitorSelector:
+          matchLabels:
+            scraped-by: prometheus
+        podMonitorSelector:
+          matchLabels:
+            scraped-by: prometheus
+        ruleSelectorNilUsesHelmValues: false # alert rules from every chart
+        storageSpec:
+          volumeClaimTemplate:
+            spec:
+              accessModes: [ReadWriteOnce]
+              resources:
+                requests:
+                  storage: 10Gi
+    grafana:
+      persistence:
+        enabled: true # dashboards and users survive a restart
+        size: 1Gi
+      additionalDataSources:
+        - name: Loki
+          type: loki
+          uid: loki
+          url: http://loki.monitoring:3100
+        - name: Tempo
+          type: tempo
+          uid: tempo
+          url: http://tempo.monitoring:3200
+          jsonData:
+            tracesToLogsV2:
+              datasourceUid: loki # from a trace, open its logs
+    # kubeadm components (bind 0.0.0.0, see ansible kubeadm-config): ServiceMonitors read by the collectors
+    kubeEtcd:
+      service:
+        port: 2381
+        targetPort: 2381
+    kubeControllerManager:
+      serviceMonitor:
+        https: true
+        insecureSkipVerify: true # self-signed certificate (kubeadm)
+    kubeScheduler:
+      serviceMonitor:
+        https: true
+        insecureSkipVerify: true # self-signed certificate (kubeadm)
