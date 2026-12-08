@@ -7,6 +7,8 @@ metadata:
   namespace: monitoring
 spec:
   mode: daemonset
+  # contrib build: the default (k8s) build has no prometheusremotewrite exporter
+  image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.165.0
   serviceAccount: node-collector
   # metrics: targets from the ServiceMonitors / PodMonitors, each given to the collector of its node
   targetAllocator:
