@@ -15,6 +15,10 @@ spec:
     enabled: true
     serviceAccount: node-collector-targetallocator
     allocationStrategy: per-node
+    # collector <-> Target Allocator over mTLS (cert-manager): without it the
+    # scrape secrets (kubelet token...) are sent as "<secret>" -> 401
+    mtls:
+      enabled: true
     prometheusCR:
       enabled: true
       scrapeInterval: 30s
