@@ -13,7 +13,7 @@ $(brew --prefix ansible)/libexec/bin/pip install kubernetes
 
 ## Declare the nodes
 
-`ansible/inventories/prod/hosts.yml`, one entry per node, `ansible_host` = `tofu output`.
+`ansible/inventories/prod/tofu.yml`: hosts read from the Tofu state (roles set in `infrastructure/prod/node.tf`). See them with `ansible-inventory --graph`.
 
 ```yaml
 control_plane:
@@ -49,7 +49,7 @@ ansible-playbook site.yml --tags flux
 ```
 
 - `-m ping`: test module, connects and checks Python.
-- Add a node: `tofu apply`, one entry in `hosts.yml`, then rerun the whole `site.yml` (no `--limit`: the other nodes must open their firewall to the new one).
+- Add a node: a module and a line in `control_planes` or `workers` (`infrastructure/prod/node.tf`), `tofu apply`, then rerun the whole `site.yml` (no `--limit`: the other nodes must open their firewall to the new one).
 
 ## What site.yml does
 

@@ -3,3 +3,4 @@ collections:
   - name: community.general # ufw, modprobe
   - name: ansible.posix     # sysctl
   - name: kubernetes.core   # helm, k8s_taint
+  - name: cloud.terraform   # inventory read from the Tofu state

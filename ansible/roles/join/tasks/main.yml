@@ -4,21 +4,35 @@
     path: /etc/kubernetes/kubelet.conf
   register: kubelet_conf
 
-- name: Join command (generated on the first control plane)
+- name: Join command (generated on the leader)
   command: kubeadm token create --print-join-command
   register: join_command
-  delegate_to: "{{ groups['control_plane'][0] }}"
+  delegate_to: "{{ groups['leader'][0] }}"
   when: not kubelet_conf.stat.exists
 
 # Control plane: also needs the shared certificates key
 - name: Certificate key (control plane)
   shell: kubeadm init phase upload-certs --upload-certs | tail -1
   register: certificate_key
-  delegate_to: "{{ groups['control_plane'][0] }}"
+  delegate_to: "{{ groups['leader'][0] }}"
   when: not kubelet_conf.stat.exists and 'control_plane' in group_names
+
+# The API name round-robins on every control plane, including those not joined yet:
+# during the join, pin it to the leader (already running)
+- name: Pin API name to the leader
+  lineinfile:
+    path: /etc/hosts
+    line: "{{ hostvars[groups['leader'][0]].ansible_host }} {{ control_plane_endpoint }}"
+  when: not kubelet_conf.stat.exists and control_plane_endpoint | length > 0
 
 - name: kubeadm join
   command: >
     {{ join_command.stdout }}
     {% if 'control_plane' in group_names %}--control-plane --certificate-key {{ certificate_key.stdout }}{% endif %}
   when: not kubelet_conf.stat.exists
+
+- name: Unpin API name (back to DNS round-robin)
+  lineinfile:
+    path: /etc/hosts
+    line: "{{ hostvars[groups['leader'][0]].ansible_host }} {{ control_plane_endpoint }}"
+    state: absent

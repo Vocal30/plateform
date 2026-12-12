@@ -1,5 +1,5 @@
 # site.yml — the whole cluster, rerunnable: each step skips what is already done.
-# Add a node = one entry in hosts.yml, then rerun.
+# Add a node = one line in infrastructure/prod/node.tf, tofu apply, then rerun.
 
 - name: Prepare all nodes
   hosts: all
@@ -9,28 +9,60 @@
     - { role: security, tags: security } # ufw, fail2ban
     - { role: k8s, tags: k8s } # containerd, kubeadm, kubelet, kubectl
 
+# Leader = a control plane whose API answers, whatever its name or place in the list.
+# None yet = new cluster: the first one.
+- name: Find the leader control plane
+  hosts: control_plane
+  become: true
+  gather_facts: false
+  tags: always
+  tasks:
+    # Running = its API answers, not just a leftover admin.conf
+    - name: Check API
+      command: kubectl --kubeconfig /etc/kubernetes/admin.conf get --raw /readyz
+      register: api_ready
+      changed_when: false
+      failed_when: false
+
+    - name: Group by cluster state (cluster_running / cluster_new)
+      group_by:
+        key: "cluster_{{ 'running' if api_ready.stdout == 'ok' else 'new' }}"
+
+    - name: Leader group
+      add_host:
+        name: "{{ (groups['cluster_running'] | default([]) + groups['control_plane']) | first }}"
+        groups: leader
+      run_once: true
+
 - name: Create the cluster
-  hosts: control_plane[0]
+  hosts: leader
   become: true
   roles:
     - { role: control-plane, tags: control-plane } # kubeadm init, kubeconfig in output/
-    - { role: cilium, tags: cilium } # pod network
 
 - name: Join the other control planes, then the workers
-  hosts: control_plane[1:]:workers
+  hosts: control_plane:workers:!leader
   become: true
   serial: 1 # one at a time: etcd dislikes two members joining together
   roles:
     - { role: join, tags: join }
 
+# After the joins: the operator replicas spread over the control planes,
+# they must all be in the cluster. Nodes stay NotReady until then.
+- name: Pod network
+  hosts: leader
+  become: true
+  roles:
+    - { role: cilium, tags: cilium }
+
 - name: Apply taints (schedulable or not)
-  hosts: control_plane[0]
+  hosts: leader
   become: true
   roles:
     - { role: taints, tags: taints }
 
 # last: its pods need a node without the control-plane taint
 - name: Install Flux
-  hosts: control_plane[0]
+  hosts: leader
   roles:
     - { role: flux, tags: flux } # Flux, plugged to clusters/<cluster_name>

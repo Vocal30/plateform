@@ -52,7 +52,7 @@ Same page, `region` field: `EU`, `US-central`, `US-east`, `US-west`, `SIN`, `UK`
 
 ```sh
 # standard Debian images: imageId + name
-curl -s "https://api.contabo.com/v1/compute/images?standardImage=true" -H "Authorization: Bearer $TOKEN" -H "x-request-id: $(uuidgen)" | jq -r '.data[] | select(.name|test("debian";"i")) | "\(.imageId)\t\(.name)"'
+curl -s "https://api.contabo.com/v1/compute/images?standardImage=true&size=100" -H "Authorization: Bearer $TOKEN" -H "x-request-id: $(uuidgen)" | jq -r '.data[] | select(.name|test("debian";"i")) | "\(.imageId)\t\(.name)"'
 ```
 
 ## SSH key (ssh_keys)

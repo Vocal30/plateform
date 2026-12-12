@@ -1,9 +1,12 @@
 # prod cluster variables. They override roles/*/defaults/main.yml.
 cluster_name: prod
 
-# API address, fixed at kubeadm init: set a DNS name (api.mydomain)
-# before adding more control planes. Empty = IP of the first control plane.
-control_plane_endpoint: ""
+# SSH access to every node
+ansible_user: debian
+ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+
+# API address, fixed at kubeadm init: DNS name round-robin on the control planes (infrastructure/prod/dns.tf)
+control_plane_endpoint: k8s.plateform.vocal30.com
 
 # Flux: GitHub repository the cluster syncs from (path = clusters/<cluster_name>)
 flux_owner: vocal30

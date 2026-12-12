@@ -67,8 +67,10 @@ curl -s "https://eu.api.ovh.com/v1/order/catalog/public/vps?ovhSubsidiary=FR" | 
 
 VPS 2027: `automatedBackup` (standard `-1-` or premium `-7-`) and `storage` (`local` or `remote`) are mandatory.
 
-## SSH key (public_ssh_key)
+## SSH key (public_ssh_key, image_id)
 
+The order API takes no SSH key. So the provider orders the VPS, waits for the delivery,
+then reinstalls it (`/rebuild`) with `image_id` and the key. Without `image_id` this second step fails ("Missing imageId").
 The module reads `~/.ssh/id_ed25519.pub` by default; nothing to do in the OVH console.
 
 ```sh
@@ -76,7 +78,36 @@ The module reads `~/.ssh/id_ed25519.pub` by default; nothing to do in the OVH co
 cat ~/.ssh/id_ed25519.pub
 ```
 
-Machine created without a key: user `debian`, password received by email.
+### Find the image id
+
+Account calls are signed with the 3 API keys: the function below does it, in a shell where the keys are loaded.
+
+```sh
+# shell with the OVH keys (exit to leave)
+infisical run --env=prod -- zsh
+
+# signed GET on the OVH API: ovh_get /path
+ovh_get() {
+  local url="https://eu.api.ovh.com/1.0$1"
+  local ts=$(curl -s https://eu.api.ovh.com/1.0/auth/time)
+  local sig='$1$'$(printf '%s' "$OVH_APPLICATION_SECRET+$OVH_CONSUMER_KEY+GET+$url++$ts" | shasum -a 1 | cut -d' ' -f1)
+  curl -s "$url" -H "X-Ovh-Application: $OVH_APPLICATION_KEY" -H "X-Ovh-Consumer: $OVH_CONSUMER_KEY" \
+    -H "X-Ovh-Timestamp: $ts" -H "X-Ovh-Signature: $sig"
+}
+
+# images installable on an existing VPS: id, then name
+for id in $(ovh_get /vps/vps-26e8edd4.vps.ovh.ca/images/available | jq -r '.[]'); do
+  ovh_get /vps/vps-26e8edd4.vps.ovh.ca/images/available/$id | jq -r '"\(.id)\t\(.name)"'
+done
+```
+
+- `auth/time`: OVH's clock; the signature is refused if the timestamp is off.
+- signature: `$1$` + SHA-1 of `secret+consumer+METHOD+URL+body+timestamp` (empty body for a GET).
+- an image id needs an existing VPS to be listed: take it from any VPS of the same plan.
+
+### Machine created without a key
+
+User `debian`, password received by email.
 
 ```sh
 # 1st login: OVH forces a password change
@@ -86,10 +117,13 @@ ssh debian@<host>
 ssh-copy-id -i ~/.ssh/id_ed25519.pub debian@<host>
 ```
 
+Or from the OVH manager: Reinstall, Debian 13, with the SSH key (free).
+
 ## Result in the .tf
 
 ```hcl
 public_ssh_key = file(pathexpand("~/.ssh/id_ed25519.pub")) # set at creation
+image_id       = "<Debian 13 id>"                          # reinstalled after delivery, with the key
 
 plan = [{
   plan_code    = "vps-2027-model2"

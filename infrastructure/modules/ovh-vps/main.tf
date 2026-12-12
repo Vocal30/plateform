@@ -4,6 +4,7 @@ resource "ovh_vps" "this" {
   display_name   = var.name
   ovh_subsidiary = data.ovh_me.account.ovh_subsidiary
   public_ssh_key = file(pathexpand(var.ssh_public_key))
+  image_id       = var.image_id # reinstalled after delivery: the only way to set the key
   plan = [{
     plan_code    = var.plan_code
     duration     = "P1M"
@@ -35,7 +36,12 @@ resource "ovh_vps" "this" {
   ]
 
   lifecycle {
-    ignore_changes = [plan, plan_option, public_ssh_key] # key set at creation only
+    ignore_changes = [ovh_subsidiary, plan, plan_option, public_ssh_key, image_id] # order fields, used at creation only
     #prevent_destroy = true
   }
+}
+
+# The VPS resource has no IP field: read it back from the API
+data "ovh_vps" "this" {
+  service_name = ovh_vps.this.service_name
 }

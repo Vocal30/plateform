@@ -1,0 +1,4 @@
+# Hosts come from the Tofu state: roles are set in infrastructure/prod/node.tf
+plugin: cloud.terraform.terraform_provider
+project_path: ../infrastructure/prod
+binary_path: tofu
