@@ -10,9 +10,13 @@ spec:
   dependsOn:
     - name: infra-controllers # StorageClass, cert-manager
   interval: 1h
-  path: ./clusters/base/monitoring
+  path: ./clusters/prod/monitoring # the base + prod's Grafana login
   prune: true
   wait: true
+  decryption:
+    provider: sops # decrypt *.sops.yaml files before applying them
+    secretRef:
+      name: sops-age # the private key, in flux-system
   sourceRef:
     kind: GitRepository
     name: flux-system

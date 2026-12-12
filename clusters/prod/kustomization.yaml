@@ -1,0 +1,7 @@
+# What flux-system applies: only these. prod/monitoring/ is read by the monitoring Kustomization, not here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - flux-system
+  - infrastructure.yaml
+  - monitoring.yaml

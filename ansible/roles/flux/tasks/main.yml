@@ -8,6 +8,26 @@
   delegate_to: localhost
   become: false
 
+# The SOPS private key, before Flux starts: Flux decrypts *.sops.yaml with it. Needs SOPS_AGE_KEY (infisical run).
+- name: Inject SOPS key
+  kubernetes.core.k8s:
+    kubeconfig: "{{ playbook_dir }}/output/{{ cluster_name }}.kubeconfig"
+    definition:
+      - apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: flux-system
+      - apiVersion: v1
+        kind: Secret
+        metadata:
+          name: sops-age
+          namespace: flux-system
+        stringData:
+          age.agekey: "{{ lookup('env', 'SOPS_AGE_KEY') }}"
+  no_log: true # never print the key
+  delegate_to: localhost
+  become: false
+
 - name: Install Flux
   command: >
     flux bootstrap github
