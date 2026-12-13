@@ -1,0 +1,17 @@
+# Ingresses use it with the annotation cert-manager.io/cluster-issuer: letsencrypt-dns
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-dns
+spec:
+  acme:
+    email: perry.chouteau@outlook.com
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-dns-account-key # Let's Encrypt account of this issuer, created by cert-manager
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: api-token

@@ -1,0 +1,6 @@
+# Option: a second ClusterIssuer, letsencrypt-dns, that proves domains with a Cloudflare TXT record (DNS-01).
+# Needs the Secret cloudflare-api-token (key api-token) in cert-manager, given by the cluster.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - cluster-issuer.yaml
