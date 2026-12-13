@@ -1,0 +1,17 @@
+# Longhorn attaches its volumes to the node through iSCSI
+- name: iSCSI client
+  apt:
+    name: open-iscsi
+    state: present
+
+- name: iSCSI service
+  systemd:
+    name: iscsid
+    state: started
+    enabled: true
+
+- name: iSCSI kernel module
+  community.general.modprobe:
+    name: iscsi_tcp
+    state: present
+    persistent: present # loaded again after a reboot

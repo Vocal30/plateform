@@ -1,0 +1,9 @@
+apiVersion: longhorn.io/v1beta2
+kind: BackupTarget
+metadata:
+  name: default
+  namespace: longhorn-system
+spec:
+  backupTargetURL: ${longhorn_backup_target} # s3://<bucket>@<region>/<folder>
+  credentialSecret: backup-s3
+  pollInterval: 300s # how often Longhorn reads the backup list in the bucket

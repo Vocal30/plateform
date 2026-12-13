@@ -46,7 +46,7 @@ The playbook reads three keys from Infisical (`prod`): `GITHUB_TOKEN` (Flux boot
 ansible all -m ping
 # the whole cluster; rerunnable, skips what is already done
 infisical run --env=prod -- ansible-playbook site.yml
-# only some roles (tags = role names: common, security, k8s, etcd-encryption, control-plane, cilium, flux, join, taints)
+# only some roles (tags = role names: common, security, k8s, longhorn, etcd-encryption, control-plane, cilium, flux, join, taints)
 infisical run --env=prod -- ansible-playbook site.yml --tags flux
 ```
 
@@ -55,7 +55,7 @@ infisical run --env=prod -- ansible-playbook site.yml --tags flux
 
 ## What site.yml does
 
-1. All nodes: swap off, kernel modules, firewall (ufw, fail2ban), containerd, kubeadm/kubelet/kubectl.
+1. All nodes: swap off, kernel modules, firewall (ufw, fail2ban), containerd, kubeadm/kubelet/kubectl, iSCSI for [Longhorn](./services/longhorn.md).
 2. Control planes: etcd encryption key file.
 3. First control plane: `kubeadm init`, kubeconfig copied to `ansible/output/prod.kubeconfig`, Cilium (WireGuard).
 4. Other control planes then workers: `kubeadm join`, one at a time.

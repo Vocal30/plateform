@@ -1,0 +1,8 @@
+# Option: Longhorn backups to an S3 bucket, every night, 7 kept.
+# Needs the Secret backup-s3 (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINTS) in longhorn-system
+# and the variable longhorn_backup_target (postBuild of the cluster's infra-configs), given by the cluster.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - backup-target.yaml
+  - recurring-job.yaml

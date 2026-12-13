@@ -1,0 +1,12 @@
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: backup-nightly
+  namespace: longhorn-system
+spec:
+  task: backup
+  cron: "0 3 * * *" # every day at 03:00
+  retain: 7 # backups kept per volume
+  concurrency: 1 # one volume at a time
+  groups:
+    - default # every volume without its own job

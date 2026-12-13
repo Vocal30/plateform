@@ -8,6 +8,7 @@
     - { role: common, tags: common } # hostname, swap, kernel modules, sysctl
     - { role: security, tags: security } # ufw, fail2ban
     - { role: k8s, tags: k8s } # containerd, kubeadm, kubelet, kubectl
+    - { role: longhorn, tags: longhorn } # iSCSI for Longhorn volumes
 
 # Leader = a control plane whose API answers, whatever its name or place in the list.
 # None yet = new cluster: the first one.
@@ -15,7 +16,7 @@
   hosts: control_plane
   become: true
   gather_facts: false
-  tags: always
+  tags: [control-plane, join, cilium, taints, flux] # the plays that need the leader group
   tasks:
     # Running = its API answers, not just a leftover admin.conf
     - name: Check API

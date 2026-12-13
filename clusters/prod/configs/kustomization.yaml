@@ -1,8 +1,11 @@
 # Configs for prod: the base + the letsencrypt-dns issuer with this cluster's Cloudflare token
+# + Longhorn backups to the R2 bucket made by Tofu
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../base/configs
   - cloudflare-api-token.sops.yaml
+  - backup-s3.sops.yaml
 components:
   - ../../components/configs/letsencrypt-dns-cloudflare
+  - ../../components/configs/longhorn-backup-s3
