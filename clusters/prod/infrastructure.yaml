@@ -24,8 +24,12 @@ spec:
   dependsOn:
     - name: infra-controllers
   interval: 1h
-  path: ./clusters/base/configs
+  path: ./clusters/prod/configs # the base + prod's options
   prune: true
+  decryption:
+    provider: sops # decrypt *.sops.yaml files before applying them
+    secretRef:
+      name: sops-age # the private key, in flux-system
   sourceRef:
     kind: GitRepository
     name: flux-system

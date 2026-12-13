@@ -15,7 +15,7 @@ patches:
               enabled: true
               ingressClassName: traefik
               annotations:
-                cert-manager.io/cluster-issuer: ${cluster_issuer:=letsencrypt} # TLS certificate, renewed automatically; letsencrypt (HTTP-01) unless the cluster sets cluster_issuer
+                cert-manager.io/cluster-issuer: ${cluster_issuer:=letsencrypt-http} # TLS certificate, renewed automatically; letsencrypt-http unless the cluster sets cluster_issuer
               hosts:
                 - grafana.${cluster_domain}
               tls:

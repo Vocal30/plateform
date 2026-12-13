@@ -1,6 +1,6 @@
 # letsencrypt-dns-cloudflare
 
-A second ClusterIssuer, `letsencrypt-dns`: Let's Encrypt checks the domain with a Cloudflare TXT record (DNS-01) instead of `http://…/.well-known` (HTTP-01). No port 80 needed, wildcard certificates possible. The base issuer `letsencrypt` (HTTP-01) stays.
+A second ClusterIssuer, `letsencrypt-dns`: Let's Encrypt checks the domain with a Cloudflare TXT record (DNS-01) instead of `http://…/.well-known` (HTTP-01). No port 80 needed, wildcard certificates possible. The base issuer `letsencrypt-http` stays.
 
 ## Needs
 

@@ -1,6 +1,6 @@
 # configs (base)
 
-What needs the CRDs of `controllers/`: the ClusterIssuer `letsencrypt` (Let's Encrypt, HTTP-01 through Traefik). Works alone: any Ingress with `cert-manager.io/cluster-issuer: letsencrypt` gets a certificate.
+What needs the CRDs of `controllers/`: the ClusterIssuer `letsencrypt-http` (Let's Encrypt, HTTP-01 through Traefik). Works alone: any Ingress with `cert-manager.io/cluster-issuer: letsencrypt-http` gets a certificate.
 
 ## Use it in a cluster
 

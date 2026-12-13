@@ -20,6 +20,7 @@ spec:
   postBuild:
     substitute:
       cluster_domain: plateform.vocal30.com # replaces ${cluster_domain} in the files
+      cluster_issuer: letsencrypt-dns # Grafana's certificate through Cloudflare DNS-01
   sourceRef:
     kind: GitRepository
     name: flux-system

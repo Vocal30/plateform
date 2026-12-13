@@ -1,0 +1,8 @@
+# Configs for prod: the base + the letsencrypt-dns issuer with this cluster's Cloudflare token
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base/configs
+  - cloudflare-api-token.sops.yaml
+components:
+  - ../../components/configs/letsencrypt-dns-cloudflare

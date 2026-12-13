@@ -1,6 +1,6 @@
 # grafana-ingress
 
-Grafana on `https://grafana.<cluster_domain>`, certificate from Let's Encrypt (ClusterIssuer `cluster_issuer`, default `letsencrypt`).
+Grafana on `https://grafana.<cluster_domain>`, certificate from Let's Encrypt (ClusterIssuer `cluster_issuer`, default `letsencrypt-http`).
 
 ## Needs
 
@@ -13,7 +13,7 @@ spec:
   postBuild:
     substitute:
       cluster_domain: plateform.vocal30.com # replaces ${cluster_domain} in the files
-      cluster_issuer: letsencrypt-dns # optional, default letsencrypt (HTTP-01)
+      cluster_issuer: letsencrypt-dns # optional, default letsencrypt-http
 ```
 
 ## Enable
