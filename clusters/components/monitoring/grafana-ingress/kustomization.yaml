@@ -1,0 +1,24 @@
+# Option: Grafana on https://grafana.<cluster_domain>, certificate from Let's Encrypt. Needs postBuild.substitute.cluster_domain in the Flux Kustomization.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - patch: |
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: kube-prometheus-stack
+        namespace: monitoring
+      spec:
+        values:
+          grafana:
+            ingress:
+              enabled: true
+              ingressClassName: traefik
+              annotations:
+                cert-manager.io/cluster-issuer: ${cluster_issuer:=letsencrypt} # TLS certificate, renewed automatically; letsencrypt (HTTP-01) unless the cluster sets cluster_issuer
+              hosts:
+                - grafana.${cluster_domain}
+              tls:
+                - secretName: grafana-tls
+                  hosts:
+                    - grafana.${cluster_domain}

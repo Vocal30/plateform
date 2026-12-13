@@ -1,19 +1,9 @@
-# Monitoring for prod: the generic base + this cluster's Grafana login
+# Monitoring for prod: the base + Grafana login from this cluster's secret, Grafana on https
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../base/monitoring
   - grafana-admin.sops.yaml
-patches:
-  # Grafana reads its admin login from grafana-admin instead of the chart's default (admin / prom-operator)
-  - patch: |
-      apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
-      metadata:
-        name: kube-prometheus-stack
-        namespace: monitoring
-      spec:
-        values:
-          grafana:
-            admin:
-              existingSecret: grafana-admin
+components:
+  - ../../components/monitoring/grafana-admin
+  - ../../components/monitoring/grafana-ingress

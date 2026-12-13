@@ -10,13 +10,16 @@ spec:
   dependsOn:
     - name: infra-controllers # StorageClass, cert-manager
   interval: 1h
-  path: ./clusters/prod/monitoring # the base + prod's Grafana login
+  path: ./clusters/prod/monitoring # the base + prod's options
   prune: true
   wait: true
   decryption:
     provider: sops # decrypt *.sops.yaml files before applying them
     secretRef:
       name: sops-age # the private key, in flux-system
+  postBuild:
+    substitute:
+      cluster_domain: plateform.vocal30.com # replaces ${cluster_domain} in the files
   sourceRef:
     kind: GitRepository
     name: flux-system
