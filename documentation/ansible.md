@@ -39,13 +39,15 @@ Three control planes, not two: etcd needs a majority (2 out of 3) to work.
 
 ## Run
 
+The playbook reads three keys from Infisical (`prod`): `GITHUB_TOKEN` (Flux bootstrap), `SOPS_AGE_KEY` (secrets in Git, [secrets.md](./secrets.md)), `ETCD_ENCRYPTION_KEY` (Secrets encrypted in etcd, [etcd-encryption.md](./etcd-encryption.md)).
+
 ```sh
 # in ansible/: check Ansible reaches every node over SSH
 ansible all -m ping
-# the whole cluster; rerunnable, skips what is already done (Flux install, once per cluster, needs GITHUB_TOKEN: source ../.envrc or infisical.md)
-ansible-playbook site.yml
-# only some roles (tags = role names: common, security, k8s, control-plane, cilium, flux, join, taints)
-ansible-playbook site.yml --tags flux
+# the whole cluster; rerunnable, skips what is already done
+infisical run --env=prod -- ansible-playbook site.yml
+# only some roles (tags = role names: common, security, k8s, etcd-encryption, control-plane, cilium, flux, join, taints)
+infisical run --env=prod -- ansible-playbook site.yml --tags flux
 ```
 
 - `-m ping`: test module, connects and checks Python.
@@ -54,9 +56,10 @@ ansible-playbook site.yml --tags flux
 ## What site.yml does
 
 1. All nodes: swap off, kernel modules, firewall (ufw, fail2ban), containerd, kubeadm/kubelet/kubectl.
-2. First control plane: `kubeadm init`, kubeconfig copied to `ansible/output/prod.kubeconfig`, Cilium (WireGuard).
-3. Other control planes then workers: `kubeadm join`, one at a time.
-4. Taints according to `schedulable`.
+2. Control planes: etcd encryption key file.
+3. First control plane: `kubeadm init`, kubeconfig copied to `ansible/output/prod.kubeconfig`, Cilium (WireGuard).
+4. Other control planes then workers: `kubeadm join`, one at a time.
+5. Taints according to `schedulable`.
 
 ## Use the cluster
 

@@ -34,6 +34,13 @@
         groups: leader
       run_once: true
 
+# Before kubeadm init/join: the API servers read the key file from their first start
+- name: etcd encryption key
+  hosts: control_plane
+  become: true
+  roles:
+    - { role: etcd-encryption, tags: etcd-encryption } # key file for the API servers
+
 - name: Create the cluster
   hosts: leader
   become: true

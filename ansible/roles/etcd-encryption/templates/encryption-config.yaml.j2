@@ -1,0 +1,11 @@
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources:
+      - secrets
+    providers:
+      - secretbox: # writes: every Secret is encrypted with this key
+          keys:
+            - name: key1
+              secret: "{{ lookup('env', 'ETCD_ENCRYPTION_KEY') }}"
+      - identity: {} # reads Secrets stored before encryption

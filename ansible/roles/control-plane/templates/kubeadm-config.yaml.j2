@@ -3,6 +3,17 @@ kind: ClusterConfiguration
 controlPlaneEndpoint: "{{ api_endpoint }}:6443"
 networking:
   podSubnet: "{{ pod_network_cidr }}"
+# Secrets encrypted in etcd with the key file of the etcd-encryption role
+apiServer:
+  extraArgs:
+    - name: encryption-provider-config
+      value: /etc/kubernetes/encryption/config.yaml
+  extraVolumes:
+    - name: encryption
+      hostPath: /etc/kubernetes/encryption
+      mountPath: /etc/kubernetes/encryption
+      readOnly: true
+      pathType: DirectoryOrCreate
 # metrics reachable by Prometheus (default: 127.0.0.1 only)
 controllerManager:
   extraArgs:

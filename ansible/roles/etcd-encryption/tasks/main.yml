@@ -1,0 +1,19 @@
+# Key file read by the API server, written before kubeadm init/join. Needs ETCD_ENCRYPTION_KEY (infisical run).
+- name: Check etcd encryption key
+  assert:
+    that: lookup('env', 'ETCD_ENCRYPTION_KEY') | length > 0
+    fail_msg: ETCD_ENCRYPTION_KEY is empty, run the playbook with infisical run
+  run_once: true
+
+- name: etcd encryption folder
+  file:
+    path: /etc/kubernetes/encryption
+    state: directory
+    mode: '0700'
+
+- name: etcd encryption config
+  template:
+    src: encryption-config.yaml.j2
+    dest: /etc/kubernetes/encryption/config.yaml
+    mode: '0600'
+  no_log: true # never print the key
