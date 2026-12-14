@@ -1,4 +1,4 @@
-# Volumes on the node's disk (default StorageClass): Prometheus, Loki...
+# Volumes on the node's disk, no copy: for apps that copy their data themselves (default class: no, see longhorn)
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -30,4 +30,4 @@ spec:
         name: local-path-provisioner
   values:
     storageClass:
-      defaultClass: true # used by any volume that names no class
+      defaultClass: ${local_path_default_class:=true}

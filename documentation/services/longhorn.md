@@ -6,13 +6,15 @@ Pods in `longhorn-system`: `longhorn-manager` on every node, the CSI driver (Kub
 
 ## Nodes (Ansible)
 
-Longhorn attaches its volumes to the node through iSCSI. The role `longhorn` (`ansible/roles/longhorn`, in the play "Prepare all nodes" of `site.yml`) installs `open-iscsi`, starts `iscsid`, loads the kernel module `iscsi_tcp`.
+Longhorn attaches its volumes to the node through iSCSI. The role `longhorn` (`ansible/roles/longhorn`, in the play "Prepare all nodes" of `site.yml`) installs `open-iscsi`, starts `iscsid`, loads the kernel module `iscsi_tcp`. For [encrypted volumes](#encrypted-volumes) it also installs `cryptsetup` (formats and opens LUKS volumes) and loads `dm_crypt` (the kernel's disk encryption).
 
 ```sh
 # in ansible/: only this role, on every node
 ansible-playbook site.yml --tags longhorn
 # check: "active" and a count above 0 on every node
 ansible all -b -m shell -a 'systemctl is-active iscsid; lsmod | grep -c iscsi_tcp'
+# check: a cryptsetup version and a count above 0 on every node
+ansible all -b -m shell -a 'cryptsetup --version; lsmod | grep -c dm_crypt'
 ```
 
 ## Install (Flux)
@@ -65,6 +67,40 @@ spec:
 ```
 
 And the component in `clusters/prod/configs/kustomization.yaml` (`components: - ../../components/configs/longhorn-backup-s3`).
+
+## Encrypted volumes
+
+Longhorn encrypts a volume with LUKS when its StorageClass says `encrypted: "true"`: the app writes in clear, the disk and the S3 backups hold encrypted data only. Longhorn opens the volume with a key read from a Secret.
+
+### 1. The key, in Infisical
+
+```sh
+# in plateform/: 32 random bytes, stored as LONGHORN_CRYPTO_KEY in prod
+infisical secrets set LONGHORN_CRYPTO_KEY="$(openssl rand -base64 32)" --env=prod > /dev/null
+```
+
+- `openssl rand -base64 32`: 32 random bytes (256 bits), written as text.
+- `--env=prod`: the Infisical environment.
+- `> /dev/null`: Infisical prints the value back in a table, this hides it.
+
+Losing this key makes every encrypted volume and its backups unreadable. Never change it while volumes use it.
+
+### 2. The Secret with the key
+
+Longhorn reads the Secret `longhorn-crypto` in `longhorn-system`, keys from the [Longhorn guide](https://longhorn.io/docs/1.13.0/advanced-resources/security/volume-encryption/).
+
+```sh
+# in plateform/: Secret longhorn-crypto, encrypted with SOPS, in prod's configs
+infisical run --silent --env=prod --command 'kubectl create secret generic longhorn-crypto --namespace=longhorn-system --from-literal=CRYPTO_KEY_VALUE="$LONGHORN_CRYPTO_KEY" --from-literal=CRYPTO_KEY_PROVIDER=secret --from-literal=CRYPTO_KEY_CIPHER=aes-xts-plain64 --from-literal=CRYPTO_KEY_HASH=sha256 --from-literal=CRYPTO_KEY_SIZE=256 --from-literal=CRYPTO_PBKDF=argon2i --dry-run=client -o yaml | sops -e --filename-override longhorn-crypto.sops.yaml /dev/stdin > clusters/prod/configs/longhorn-crypto.sops.yaml'
+```
+
+- `CRYPTO_KEY_VALUE`: the key, read from Infisical inside `infisical run`.
+- `CRYPTO_KEY_PROVIDER=secret`: the key is in this Secret.
+- `CRYPTO_KEY_CIPHER=aes-xts-plain64`, `CRYPTO_KEY_SIZE=256`: AES, the LUKS default.
+- `CRYPTO_KEY_HASH=sha256`, `CRYPTO_PBKDF=argon2i`: how LUKS turns the key into the disk key.
+- the other options: see [Backups to S3](#1-the-secret-with-the-bucket-keys).
+
+Then list it in `clusters/prod/configs/kustomization.yaml` (`resources: - longhorn-crypto.sops.yaml`).
 
 ## Check
 

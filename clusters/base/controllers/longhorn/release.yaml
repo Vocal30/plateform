@@ -1,4 +1,4 @@
-# Replicated volumes: each volume copied on 2 nodes. Backups to S3: component configs/longhorn-backup-s3.
+# Replicated volumes: each volume copied on 2 nodes, class longhorn (default). Options: components configs/longhorn-backup-s3, configs/longhorn-encrypted.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -29,5 +29,6 @@ spec:
         name: longhorn
   values:
     persistence:
-      defaultClass: false # local-path stays the default until the monitoring volumes move
+      createStorageClass: ${longhorn_create_storage_class:=true} # the class longhorn, in clear
+      defaultClass: ${longhorn_default_class:=true}
       defaultClassReplicaCount: 2

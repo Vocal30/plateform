@@ -11,6 +11,10 @@ spec:
   path: ./clusters/base/controllers
   prune: true # deleting a folder here = uninstalling it from the cluster
   wait: true  # "ready" only when every chart is running
+  postBuild:
+    substitute:
+      local_path_default_class: "false" # longhorn-encrypted is the default
+      longhorn_default_class: "false"
   sourceRef:
     kind: GitRepository
     name: flux-system

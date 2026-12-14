@@ -15,3 +15,15 @@
     name: iscsi_tcp
     state: present
     persistent: present # loaded again after a reboot
+
+# Longhorn encrypts volumes with LUKS (StorageClass longhorn-encrypted)
+- name: LUKS client
+  apt:
+    name: cryptsetup
+    state: present
+
+- name: Disk encryption kernel module
+  community.general.modprobe:
+    name: dm_crypt
+    state: present
+    persistent: present # loaded again after a reboot

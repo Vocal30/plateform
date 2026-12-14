@@ -1,0 +1,5 @@
+# Option: StorageClass longhorn-encrypted (LUKS). Needs the Secret longhorn-crypto.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - storage-class.yaml
