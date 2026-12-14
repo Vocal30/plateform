@@ -9,4 +9,4 @@ spec:
   retain: 7 # backups kept per volume
   concurrency: 1 # one volume at a time
   groups:
-    - default # every volume without its own job
+    - backup # only volumes labeled recurring-job-group.longhorn.io/backup=enabled

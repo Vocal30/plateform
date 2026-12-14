@@ -1,6 +1,6 @@
 # longhorn-backup-s3
 
-Longhorn backups to an S3 bucket: the `BackupTarget` points Longhorn to the bucket, the `RecurringJob` `backup-nightly` backs up every volume at 03:00 and keeps 7 backups per volume. Each backup sends only what changed since the last one. Without this component, Longhorn still replicates volumes across nodes, with no copy outside the cluster.
+Longhorn backups to an S3 bucket: the `BackupTarget` points Longhorn to the bucket, the `RecurringJob` `backup-nightly` backs up, at 03:00, only the volumes labeled `recurring-job-group.longhorn.io/backup=enabled` (opt-in) and keeps 7 backups per volume. Each backup sends only what changed since the last one. Without this component, Longhorn still replicates volumes across nodes, with no copy outside the cluster.
 
 ## Needs
 

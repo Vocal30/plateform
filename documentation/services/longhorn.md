@@ -26,7 +26,7 @@ ansible all -b -m shell -a 'cryptsetup --version; lsmod | grep -c dm_crypt'
 
 ## Backups to S3
 
-Component `clusters/components/configs/longhorn-backup-s3`: a `BackupTarget` (the bucket) and a `RecurringJob` `backup-nightly` (every volume at 03:00, 7 backups kept). Each backup sends only what changed since the last one.
+Component `clusters/components/configs/longhorn-backup-s3`: a `BackupTarget` (the bucket) and a `RecurringJob` `backup-nightly` (at 03:00, 7 backups kept), opt-in: only the volumes labeled `recurring-job-group.longhorn.io/backup=enabled`, to keep R2 inside its free 10 GB. Monitoring volumes are never backed up. Each backup sends only what changed since the last one.
 
 The cluster gives two things.
 
