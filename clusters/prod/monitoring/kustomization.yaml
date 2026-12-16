@@ -1,9 +1,11 @@
-# Monitoring for prod: the base + Grafana login from this cluster's secret, Grafana on https
+# Monitoring for prod: the base + Grafana login from this cluster's secret, Grafana on https + Loki's logs in R2
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../base/monitoring
   - grafana-admin.sops.yaml
+  - loki-s3.sops.yaml
 components:
   - ../../components/monitoring/grafana-admin
   - ../../components/monitoring/grafana-ingress
+  - ../../components/monitoring/loki-s3
