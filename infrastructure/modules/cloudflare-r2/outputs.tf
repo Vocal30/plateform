@@ -3,5 +3,5 @@ output "name" {
 }
 
 output "s3_endpoint" {
-  value = "https://${var.account_id}.r2.cloudflarestorage.com" # S3 address for backup tools
+  value = "https://${var.account_id}${var.jurisdiction == "default" ? "" : ".${var.jurisdiction}"}.r2.cloudflarestorage.com" # S3 address, per jurisdiction
 }

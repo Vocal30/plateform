@@ -38,11 +38,11 @@ For Cloudflare R2, the Cloudflare token in Infisical (`CLOUDFLARE_API_TOKEN`, pe
 
 - access key ID = the token's id (Cloudflare → My Profile → API Tokens → Edit: the id is in the page address);
 - secret access key = SHA-256 of the token's value;
-- endpoint = `https://<account id>.r2.cloudflarestorage.com` (`tofu output r2_backup_s3_endpoint`).
+- endpoint = `https://<account id>.eu.r2.cloudflarestorage.com`, `.eu` for an EU bucket (`tofu output r2_backup_s3_endpoint`).
 
 ```sh
 # in plateform/: Secret backup-s3, encrypted with SOPS, in prod's configs
-infisical run --silent --env=prod --command 'kubectl create secret generic backup-s3 --namespace=longhorn-system --from-literal=AWS_ACCESS_KEY_ID=f04644654f522f317235b18dd2b6c6a1 --from-literal=AWS_SECRET_ACCESS_KEY="$(printf %s "$CLOUDFLARE_API_TOKEN" | shasum -a 256 | cut -d" " -f1)" --from-literal=AWS_ENDPOINTS=https://2a4ce92f7414a0b3f4577bece34c4b95.r2.cloudflarestorage.com --dry-run=client -o yaml | sops -e --filename-override backup-s3.sops.yaml /dev/stdin > clusters/prod/configs/backup-s3.sops.yaml'
+infisical run --silent --env=prod --command 'kubectl create secret generic backup-s3 --namespace=longhorn-system --from-literal=AWS_ACCESS_KEY_ID=f04644654f522f317235b18dd2b6c6a1 --from-literal=AWS_SECRET_ACCESS_KEY="$(printf %s "$CLOUDFLARE_API_TOKEN" | shasum -a 256 | cut -d" " -f1)" --from-literal=AWS_ENDPOINTS=https://2a4ce92f7414a0b3f4577bece34c4b95.eu.r2.cloudflarestorage.com --dry-run=client -o yaml | sops -e --filename-override backup-s3.sops.yaml /dev/stdin > clusters/prod/configs/backup-s3.sops.yaml'
 ```
 
 - `infisical run --command '…'`: runs the text in a shell after injecting the secrets, so `$CLOUDFLARE_API_TOKEN` is read there, not by your terminal (where it is empty).
