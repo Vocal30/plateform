@@ -36,7 +36,7 @@ spec:
   dependsOn:
     - name: monitoring
   interval: 1h
-  path: ./clusters/base/monitoring-configs
+  path: ./clusters/prod/monitoring-configs # the base + prod's options
   prune: true
   sourceRef:
     kind: GitRepository

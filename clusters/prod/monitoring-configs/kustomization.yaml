@@ -1,0 +1,7 @@
+# Monitoring configs for prod: the base + the API audit log
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base/monitoring-configs
+components:
+  - ../../components/monitoring/audit-log

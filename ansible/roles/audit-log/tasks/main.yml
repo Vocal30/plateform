@@ -1,0 +1,12 @@
+# Audit policy read by the API servers at start
+- name: Audit policy folder
+  file:
+    path: /etc/kubernetes/audit
+    state: directory
+    mode: '0700'
+
+- name: Audit policy
+  copy:
+    src: policy.yaml
+    dest: /etc/kubernetes/audit/policy.yaml
+    mode: '0600'

@@ -3,16 +3,35 @@ kind: ClusterConfiguration
 controlPlaneEndpoint: "{{ api_endpoint }}:6443"
 networking:
   podSubnet: "{{ pod_network_cidr }}"
-# Secrets encrypted in etcd with the key file of the etcd-encryption role
+# Secrets encrypted in etcd (etcd-encryption role), API audit log (audit-log role)
 apiServer:
   extraArgs:
     - name: encryption-provider-config
       value: /etc/kubernetes/encryption/config.yaml
+    - name: audit-policy-file
+      value: /etc/kubernetes/audit/policy.yaml
+    - name: audit-log-path
+      value: /var/log/kubernetes/audit/audit.log
+    - name: audit-log-maxage
+      value: "2" # days on the node, Loki keeps the rest
+    - name: audit-log-maxbackup
+      value: "2"
+    - name: audit-log-maxsize
+      value: "100" # MB
   extraVolumes:
     - name: encryption
       hostPath: /etc/kubernetes/encryption
       mountPath: /etc/kubernetes/encryption
       readOnly: true
+      pathType: DirectoryOrCreate
+    - name: audit-policy
+      hostPath: /etc/kubernetes/audit
+      mountPath: /etc/kubernetes/audit
+      readOnly: true
+      pathType: DirectoryOrCreate
+    - name: audit-log
+      hostPath: /var/log/kubernetes/audit
+      mountPath: /var/log/kubernetes/audit
       pathType: DirectoryOrCreate
 # metrics reachable by Prometheus (default: 127.0.0.1 only)
 controllerManager:

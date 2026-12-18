@@ -41,6 +41,7 @@
   become: true
   roles:
     - { role: etcd-encryption, tags: etcd-encryption } # key file for the API servers
+    - { role: audit-log, tags: audit-log } # audit policy for the API servers
 
 - name: Create the cluster
   hosts: leader

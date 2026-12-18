@@ -1,0 +1,30 @@
+# Option: the node collectors send the API audit log (/var/log/kubernetes/audit, control planes) to Loki
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      kind: OpenTelemetryCollector
+      name: node
+    patch: |
+      - op: add
+        path: /spec/volumes/-
+        value:
+          name: audit
+          hostPath:
+            path: /var/log/kubernetes/audit
+            type: DirectoryOrCreate
+      - op: add
+        path: /spec/volumeMounts/-
+        value:
+          name: audit
+          mountPath: /var/log/kubernetes/audit
+          readOnly: true
+      - op: add
+        path: /spec/config/receivers/filelog~1audit
+        value:
+          include: [/var/log/kubernetes/audit/*.log]
+          resource:
+            service.name: kube-apiserver-audit # in Grafana: {service_name="kube-apiserver-audit"}
+      - op: add
+        path: /spec/config/service/pipelines/logs/receivers/-
+        value: filelog/audit

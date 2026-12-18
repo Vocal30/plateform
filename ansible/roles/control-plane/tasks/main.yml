@@ -23,6 +23,11 @@
     --upload-certs
   when: not admin_conf_file.stat.exists
 
+# Running cluster: config changes go to the kubeadm-config ConfigMap, read by joining control planes
+- name: kubeadm upload config
+  command: kubeadm init phase upload-config kubeadm --config /etc/kubernetes/kubeadm-config.yaml
+  when: admin_conf_file.stat.exists
+
 - name: Read admin.conf
   slurp:
     src: /etc/kubernetes/admin.conf
